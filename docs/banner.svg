@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 364" width="1200" height="364" role="img" aria-labelledby="name description">
+  <title id="name">Ableton Max MCP</title>
+  <desc id="description">A playhead crosses an illustrated MIDI piano roll with three voices. Local MCP over stdio and OSC.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#0d1019"/><stop offset="1" stop-color="#1c2032"/>
+    </linearGradient>
+    <pattern id="specks" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.9" fill="#b9c3d5" opacity=".15"/>
+    </pattern>
+  </defs>
+  <style>
+    .head {font: 700 72px 'Segoe UI', Helvetica, Arial, sans-serif;letter-spacing:-3px}
+    .label {font: 600 16px 'Consolas','Liberation Mono',monospace;letter-spacing:2px}
+    .bar {font: 15px 'Consolas','Liberation Mono',monospace}
+    @media (prefers-reduced-motion:no-preference) {
+      #cursor {animation: play 7.74s linear infinite}
+      @keyframes play {from {transform:translateX(-194px)} to {transform:translateX(318px)}}
+    }
+  </style>
+  <rect width="1200" height="364" rx="24" fill="url(#sky)"/>
+  <rect x="16" y="16" width="1168" height="332" rx="14" fill="url(#specks)"/>
+  <g transform="translate(60 63)">
+    <path stroke="#97f6d0" stroke-width="7" stroke-linecap="round" d="M4 11V23M17 1V33M30 7V27M43 14V20"/>
+    <text x="65" y="23" class="label" fill="#b5bacc">MODEL CONTEXT PROTOCOL</text>
+    <text class="head" y="125" fill="#f6f7ff">Ableton Max</text>
+    <text class="head" y="202" fill="#97f6d0">MCP</text>
+    <g transform="translate(2 234)" class="label">
+      <circle cx="5" cy="0" r="5" fill="#97f6d0"/>
+      <text x="24" y="5" fill="#e8eaf2">STDIO</text>
+      <path d="M102 0h47m-6 -5 6 5-6 5" fill="none" stroke="#79849f" stroke-width="2"/>
+      <text x="170" y="5" fill="#e8eaf2">OSC</text>
+      <path d="M224 0h47m-6 -5 6 5-6 5" fill="none" stroke="#79849f" stroke-width="2"/>
+      <text x="290" y="5" fill="#e8eaf2">LIVE</text>
+    </g>
+  </g>
+  <rect x="552" y="40" width="610" height="284" rx="13" fill="#111521" stroke="#353b50" stroke-width="2"/>
+  <g class="bar" fill="#aeb7cc">
+    <text x="575" y="72">4/4</text>
+    <text x="624" y="72">01</text><text x="752" y="72">02</text>
+    <text x="880" y="72">03</text><text x="1008" y="72">04</text>
+  </g>
+  <rect x="620" y="88" width="512" height="208" fill="#1b2030"/>
+  <path stroke="#30374a" stroke-width="1" d="M620 88V296 M652 88V296 M684 88V296 M716 88V296 M748 88V296 M780 88V296 M812 88V296 M844 88V296 M876 88V296 M908 88V296 M940 88V296 M972 88V296 M1004 88V296 M1036 88V296 M1068 88V296 M1100 88V296 M1132 88V296 M620 88H1132 M620 104H1132 M620 120H1132 M620 136H1132 M620 152H1132 M620 168H1132 M620 184H1132 M620 200H1132 M620 216H1132 M620 232H1132 M620 248H1132 M620 264H1132 M620 280H1132 M620 296H1132"/>
+  <path stroke="#495169" stroke-width="1.6" d="M620 88V296M748 88V296M876 88V296M1004 88V296M1132 88V296"/>
+  <g fill="#aeb7cc">
+    <rect x="575" y="89" width="34" height="14" rx="2" opacity="0.9"/>
+    <rect x="575" y="105" width="20" height="14" rx="2" opacity="0.35"/>
+    <rect x="575" y="121" width="34" height="14" rx="2" opacity="0.9"/>
+    <rect x="575" y="137" width="20" height="14" rx="2" opacity="0.35"/>
+    <rect x="575" y="153" width="34" height="14" rx="2" opacity="0.9"/>
+    <rect x="575" y="169" width="34" height="14" rx="2" opacity="0.9"/>
+    <rect x="575" y="185" width="20" height="14" rx="2" opacity="0.35"/>
+    <rect x="575" y="201" width="34" height="14" rx="2" opacity="0.9"/>
+    <rect x="575" y="217" width="20" height="14" rx="2" opacity="0.35"/>
+    <rect x="575" y="233" width="34" height="14" rx="2" opacity="0.9"/>
+    <rect x="575" y="249" width="20" height="14" rx="2" opacity="0.35"/>
+    <rect x="575" y="265" width="34" height="14" rx="2" opacity="0.9"/>
+    <rect x="575" y="281" width="34" height="14" rx="2" opacity="0.9"/>
+  </g>
+  <g fill="#97f6d0">
+      <rect x="621" y="169" width="45" height="14" rx="3"/>
+      <rect x="669" y="137" width="13" height="14" rx="3"/>
+      <rect x="685" y="121" width="29" height="14" rx="3"/>
+      <rect x="717" y="137" width="13" height="14" rx="3"/>
+      <rect x="733" y="153" width="13" height="14" rx="3"/>
+      <rect x="749" y="169" width="61" height="14" rx="3"/>
+      <rect x="813" y="137" width="13" height="14" rx="3"/>
+      <rect x="829" y="121" width="13" height="14" rx="3"/>
+      <rect x="845" y="105" width="29" height="14" rx="3"/>
+      <rect x="877" y="137" width="45" height="14" rx="3"/>
+      <rect x="925" y="121" width="13" height="14" rx="3"/>
+      <rect x="941" y="89" width="61" height="14" rx="3"/>
+      <rect x="1005" y="121" width="29" height="14" rx="3"/>
+      <rect x="1037" y="137" width="29" height="14" rx="3"/>
+      <rect x="1069" y="169" width="61" height="14" rx="3"/>
+    </g>
+  <g fill="#ac9cff">
+      <rect x="621" y="217" width="77" height="14" rx="3"/>
+      <rect x="717" y="201" width="29" height="14" rx="3"/>
+      <rect x="749" y="217" width="61" height="14" rx="3"/>
+      <rect x="813" y="201" width="61" height="14" rx="3"/>
+      <rect x="877" y="185" width="61" height="14" rx="3"/>
+      <rect x="941" y="169" width="45" height="14" rx="3"/>
+      <rect x="1005" y="201" width="61" height="14" rx="3"/>
+      <rect x="1069" y="217" width="61" height="14" rx="3"/>
+    </g>
+  <g fill="#ff996e">
+      <rect x="621" y="281" width="93" height="14" rx="3"/>
+      <rect x="717" y="265" width="29" height="14" rx="3"/>
+      <rect x="749" y="249" width="109" height="14" rx="3"/>
+      <rect x="877" y="233" width="93" height="14" rx="3"/>
+      <rect x="973" y="249" width="29" height="14" rx="3"/>
+      <rect x="1005" y="265" width="45" height="14" rx="3"/>
+      <rect x="1069" y="281" width="61" height="14" rx="3"/>
+    </g>
+  <g id="cursor" fill="#fff"><rect x="813" y="88" width="2" height="214"/><path d="M807 80H821L814 90Z"/></g>
+</svg>

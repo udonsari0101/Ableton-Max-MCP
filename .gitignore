@@ -1,0 +1,24 @@
+# Local development
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+.pytest_cache/
+.env*
+.DS_Store
+Thumbs.db
+
+# Keep sessions and user media local
+*.als
+*.alc
+*.adg
+*.mid
+*.midi
+*.wav
+*.flac
+*.mp3
+*.aif*
+*.asd
