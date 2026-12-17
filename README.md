@@ -5,7 +5,7 @@
 <p align="center">
   <img alt="Python 3.11 or later" src="https://img.shields.io/badge/Python-3.11%2B-97f6d0?style=flat-square&amp;labelColor=1b2030" />
   <img alt="MCP over stdio" src="https://img.shields.io/badge/MCP-stdio-ac9cff?style=flat-square&amp;labelColor=1b2030" />
-  <img alt="AbletonOSC on Live 11 and later" src="https://img.shields.io/badge/AbletonOSC-Live%2011%2B-ff996e?style=flat-square&amp;labelColor=1b2030" />
+  <img alt="Bundled Remote Script for Live 11 and later" src="https://img.shields.io/badge/Live%20Bridge-Live%2011%2B-ff996e?style=flat-square&amp;labelColor=1b2030" />
 </p>
 
 <p align="center">
@@ -16,9 +16,27 @@
 
 # Ableton Max MCP
 
-Ask your assistant about the Set open in Ableton Live. Find a clip, inspect the notes behind a chord, or check which effects are on a track. With file output enabled, you can also turn a suggested variation into a **new MIDI file** and drag it into Live.
+Inspect the Set open in Live from your AI assistant. Find clips, read MIDI notes and check devices. Optionally save a new MIDI file. **One repository includes both the MCP server and the Live Remote Script.**
 
-> **Public preview · 0.1.0** — Seven tools read Live or report capabilities. An eighth tool can save MIDI files to a folder you choose. The server never changes your open Set.
+<a id="quickstart"></a>
+
+## Set up with one prompt
+
+Copy this into a coding agent with terminal access **on the computer running Live**. You can skip the manual instructions.
+
+```text
+Install https://github.com/udonsari0101/Ableton-Max-MCP for the MCP client I’m using.
+Keep a permanent copy in a user-owned folder. Detect the client, Python 3.11+ and my actual Live User Library.
+Read python install.py --help, choose the right client options, preview with --dry-run, then run the actual installation.
+For an unsupported client use --client manual and merge the printed stdio entry using the client’s supported method.
+Preserve my settings and other scripts. Keep MIDI file output off. Don’t edit a Set or close Live.
+Check the stdio self-test and run python install.py --check separately. If available, call get_session_info.
+Report what passed and only the steps I still need to do, including any Control Surface selection or client restart.
+```
+
+> **One Live setting** · After installation, restart Live and select **AbletonMaxMCP** in an unused **Control Surface** row under **Settings / Preferences → Link, Tempo & MIDI**. Reload the MCP client. The installer leaves Live’s preferences alone.
+
+**Public preview · 0.2.0** · Seven tools report capabilities or read Live. An eighth saves MIDI files when enabled. The server never edits your open Set.
 
 ### Try these prompts
 
@@ -29,76 +47,73 @@ Ask your assistant about the Set open in Ableton Live. Find a clip, inspect the 
 | Sound | “List the devices on Keys, then show the exposed values for the first reverb.” |
 | Write a variation | “Keep the rhythm, move the final note up two semitones and save a new MIDI file.” [Enable file output](#midi) first. |
 
-<a id="quickstart"></a>
+<a id="manual"></a>
 
-## Quick start
+## Manual setup
 
-You need **Git**, [uv](https://docs.astral.sh/uv/getting-started/installation/) and an MCP client that supports stdio. The server uses Python 3.11+ and the official [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk). Live queries require **Ableton Live 11+** and the separate [AbletonOSC](https://github.com/ideoforms/AbletonOSC/tree/0ca68214bd62c9b5cb641ca34006cfd70ba94430) Remote Script. No Max for Live device, model weights or server API key are required.
+Use **Live 11+** and **Python 3.11+** with `venv` and `pip`. The first installation downloads Python packages, including the [official MCP SDK](https://github.com/modelcontextprotocol/python-sdk). No other GitHub project, Max for Live device, API key or separate bridge is required.
 
-### 1. Connect Live
+### 1. Get a local copy
 
-1. [Download AbletonOSC](https://github.com/ideoforms/AbletonOSC/archive/0ca68214bd62c9b5cb641ca34006cfd70ba94430.zip) and extract it. Rename the folder containing `__init__.py` to `AbletonOSC`.
-2. Place that folder under **User Library → Remote Scripts**. The result should be `Remote Scripts/AbletonOSC/__init__.py`. See [Ableton's installation guide](https://help.ableton.com/hc/en-us/articles/209072009-Installing-third-party-remote-scripts).
-3. Restart Live. Under **Settings / Preferences → Link, Tempo & MIDI → Control Surface**, choose **AbletonOSC**. Open a Set.
-
-The MCP server sends queries to `127.0.0.1:11000` and receives replies on UDP `11001`. AbletonOSC has its own network settings and supports writes from other OSC clients. Keep its ports on a trusted machine and restrict inbound access to localhost.
-
-### 2. Check the connection
-
-```sh
-uvx --from git+https://github.com/udonsari0101/Ableton-Max-MCP.git ableton-max-mcp --check
-```
-
-The first run fetches the package and its dependencies. A successful check prints one JSON object and exits. For example, a stopped Set with three tracks and five scenes returns
-
-```json
-{"tempo_bpm":124.0,"time_signature":[4,4],"playing":false,"tracks":3,"scenes":5}
-```
-
-### 3. Add the server to your client
-
-Merge the `ableton` entry into your client's existing MCP configuration. Leave out `--check` so the server stays available.
-
-```json
-{
-  "mcpServers": {
-    "ableton": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/udonsari0101/Ableton-Max-MCP.git",
-        "ableton-max-mcp"
-      ]
-    }
-  }
-}
-```
-
-<details>
-<summary><strong>Codex · TOML configuration</strong></summary>
-
-```toml
-[mcp_servers.ableton]
-command = "uvx"
-args = ["--from", "git+https://github.com/udonsari0101/Ableton-Max-MCP.git", "ableton-max-mcp"]
-```
-
-</details>
-
-<details>
-<summary><strong>Run from a local clone or pin a revision</strong></summary>
+[Download ZIP](https://github.com/udonsari0101/Ableton-Max-MCP/archive/refs/heads/main.zip), extract it into a permanent folder and open a terminal there. If you prefer Git, run
 
 ```sh
 git clone https://github.com/udonsari0101/Ableton-Max-MCP.git
 cd Ableton-Max-MCP
-uv run ableton-max-mcp --check
 ```
 
-For a local client configuration, use `uv` as the command with arguments `["--directory", "/absolute/path/to/Ableton-Max-MCP", "run", "ableton-max-mcp"]`. For a fixed Git revision, append `@<commit-sha>` to the URL ending in `.git` in the uvx configuration.
+### 2. Run the installer for one client
+
+Use `py -3.13` on Windows if Python 3.13 is installed, or `python3` on macOS, in place of `python` if needed. For Codex, preview and install with
+
+```sh
+python install.py --client codex --dry-run
+python install.py --client codex
+```
+
+| Client | Arguments after `python install.py` |
+|---|---|
+| Codex | `--client codex` · uses `$CODEX_HOME/config.toml` or `~/.codex/config.toml` |
+| Claude Desktop | `--client claude-desktop` · uses the [desktop configuration file](https://modelcontextprotocol.io/docs/develop/connect-local-servers) on Windows or macOS |
+| Other clients using strict JSON with `mcpServers` | `--client json --config "/path/to/mcp.json"` · supply the actual file |
+| Other stdio clients | `--client manual` · install and print the command and arguments for your client |
+
+A custom User Library needs `--user-library "/path/to/User Library"` on both commands. Point to the existing library, one level above `Remote Scripts`. By default, setup checks the Windows Documents folder or macOS Music folder under `Ableton/User Library`. [Live installation guide](https://help.ableton.com/hc/en-us/articles/209072009-Installing-third-party-remote-scripts)
+
+The installer creates `.venv-mcp` inside the checkout, runs a real stdio test and copies [the bundled script](src/ableton_max_mcp/AbletonMaxMCP/__init__.py) to `Remote Scripts/AbletonMaxMCP/__init__.py`. It backs up an existing client file before adding `ableton`, skips matching entries and stops on conflicts. Keep the checkout in place. Manual mode leaves the client file untouched.
+
+### 3. Activate Live and verify
+
+Restart Live, select **AbletonMaxMCP** as described above and open a Set. Then run
+
+```sh
+python install.py --check
+```
+
+The installer's `"stdio": "ok"` means the local server answered. The separate Live check should print your actual Set details, for example
+
+```json
+{"tempo_bpm":124.0,"playing":false,"time_signature":[4,4],"tracks":3,"scenes":5}
+```
+
+Reload your client and ask it to call `get_capabilities` and `get_session_info`. The first works even with Live closed.
+
+<details>
+<summary>Upgrading from 0.1 or registering the client yourself</summary>
+
+Version 0.2 includes its own Remote Script. Select **AbletonMaxMCP** in Live. Other control surfaces can stay installed. If you already have an `ableton` entry pointing to `uvx`, run `python install.py --client manual`. Back up your config and replace only the old command and arguments with the ones printed by the installer. Preserve any intentional output folder.
+
+For a Codex entry use the exact absolute Python path printed on your machine. This example assumes the default read-only mode.
+
+```toml
+[mcp_servers.ableton]
+command = "/absolute/path/to/Ableton-Max-MCP/.venv-mcp/bin/python"
+args = ["-I", "-m", "ableton_max_mcp.server"]
+```
+
+On Windows the executable is `.venv-mcp/Scripts/python.exe`. Never put `--check` or `--self-test` in the persistent server arguments.
 
 </details>
-
-Restart the client and ask it to call `get_capabilities`, then `get_session_info`. The first checks server features without contacting Live. The second checks the bridge.
 
 <a id="tools"></a>
 
@@ -125,12 +140,12 @@ All indices start at **0**. The first track is `track_index=0`. An occupied clip
 
 ## Make a MIDI clip
 
-File creation is off by default. Create an output folder, then append `--midi-dir` and its **absolute path** to the server arguments. For example, replace the `args` array with the one below and restart the MCP client. This tool also works with Live closed.
+File creation is off by default. You can pass `--midi-dir` with an existing absolute directory at first install. To enable it later, edit the client entry. Create an output folder, then append `--midi-dir` and its **absolute path** to the server arguments. For example, replace the `args` array with the one below and restart the MCP client. This tool also works with Live closed.
 
 ```json
 [
-  "--from", "git+https://github.com/udonsari0101/Ableton-Max-MCP.git",
-  "ableton-max-mcp", "--midi-dir", "D:/Music/MIDI"
+  "-I", "-m", "ableton_max_mcp.server",
+  "--midi-dir", "D:/Music/MIDI"
 ]
 ```
 
@@ -171,7 +186,7 @@ Drag the returned `clip-….mid` onto a MIDI track with an instrument. The file 
 | Devices | Top-level device names and exposed parameter values | Rack traversal, loading instruments or plug-ins, changing parameters and automation |
 | Files | Optional single-track MIDI creation | Reading arbitrary files, full project round trips, audio rendering and stems |
 
-**Verification** · The public server was exercised on Windows with Python 3.13, real MCP stdio clients and the [AbletonOSC handlers](https://github.com/ideoforms/AbletonOSC/tree/0ca68214bd62c9b5cb641ca34006cfd70ba94430) against simulated Live objects. Checks covered tool discovery, OSC replies, validation, MIDI readback and repeat requests. A full session with the Live application and macOS compatibility still need verification.
+**Verification** · Tested on Windows with Python 3.13, real MCP stdio clients and the installed Remote Script running against simulated Live objects. Checks covered setup, repeat installation, configuration conflicts, Live queries and MIDI readback. An actual Live session and macOS remain unverified.
 
 <a id="help"></a>
 
@@ -179,12 +194,13 @@ Drag the returned `clip-….mid` onto a MIDI track with an instrument. The file 
 
 | Symptom | What to check |
 |---|---|
-| No reply to `/live/…` | Confirm the Control Surface is enabled, open a Set and run `--check`. For a single failing call, refresh indices and request fewer beats. Very large OSC replies may exceed a UDP packet. |
-| UDP 11001 unavailable | Close the second OSC listener or duplicate MCP server. Only one reader can occupy the return port at a time. |
-| The terminal appears idle | This is normal for stdio. Your client sends requests over stdin. Use `--check` for a one-shot test. |
-| Client cannot find `uvx` | Use the absolute executable path reported by `where.exe uvx` or `command -v uvx`. |
-| File tool missing | Ensure the folder exists, place `--midi-dir` after `ableton-max-mcp`, then restart the client. |
+| User Library missing | Check the path in Live’s Library settings, then pass `--user-library`. |
+| Control Surface missing | Verify `User Library/Remote Scripts/AbletonMaxMCP/__init__.py`, then restart Live. Avoid a second nested folder. |
+| No reply from Live | Open a Set, check the selected Control Surface and try `python install.py --check`. Only one copy of the script can bind UDP 17611. |
+| Client has no tools | Reload the client. Check the printed absolute path still exists. In manual mode, register the printed entry first. |
+| Setup reports a conflict | Review the existing entry or script. Use manual mode for client conflicts. Move a conflicting script to a safe backup location before replacing it. |
+| Reply too large | Request fewer rows or a shorter clip range. |
 
-**Privacy** · The bridge runs locally. Your MCP client receives the returned data, including track names and notes. Check your client's model and data settings before opening a sensitive Set.
+**Privacy** · The script listens only on `127.0.0.1:17611` over UDP. Other local processes can request the same read-only data. Your MCP client receives track names, notes and other requested values. Check its model and data settings before opening sensitive Sets.
 
-Independent community project. [AbletonOSC](https://github.com/ideoforms/AbletonOSC) is installed separately. This project is unaffiliated with Ableton.
+Independent community project. This project is unaffiliated with Ableton.

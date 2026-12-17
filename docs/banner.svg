@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 364" width="1200" height="364" role="img" aria-labelledby="name description">
   <title id="name">Ableton Max MCP</title>
-  <desc id="description">A playhead crosses an illustrated MIDI piano roll with three voices. Local MCP over stdio and OSC.</desc>
+  <desc id="description">A playhead crosses an illustrated MIDI piano roll with three voices. Local MCP over stdio and UDP.</desc>
   <defs>
     <linearGradient id="sky" x1="0" y1="1" x2="1" y2="0">
       <stop stop-color="#0d1019"/><stop offset="1" stop-color="#1c2032"/>
@@ -29,7 +29,7 @@
       <circle cx="5" cy="0" r="5" fill="#97f6d0"/>
       <text x="24" y="5" fill="#e8eaf2">STDIO</text>
       <path d="M102 0h47m-6 -5 6 5-6 5" fill="none" stroke="#79849f" stroke-width="2"/>
-      <text x="170" y="5" fill="#e8eaf2">OSC</text>
+      <text x="170" y="5" fill="#e8eaf2">UDP</text>
       <path d="M224 0h47m-6 -5 6 5-6 5" fill="none" stroke="#79849f" stroke-width="2"/>
       <text x="290" y="5" fill="#e8eaf2">LIVE</text>
     </g>

@@ -5,7 +5,7 @@
 <p align="center">
   <img alt="Python 3.11 or later" src="https://img.shields.io/badge/Python-3.11%2B-97f6d0?style=flat-square&amp;labelColor=1b2030" />
   <img alt="MCP over stdio" src="https://img.shields.io/badge/MCP-stdio-ac9cff?style=flat-square&amp;labelColor=1b2030" />
-  <img alt="AbletonOSC on Live 11 and later" src="https://img.shields.io/badge/AbletonOSC-Live%2011%2B-ff996e?style=flat-square&amp;labelColor=1b2030" />
+  <img alt="Bundled Remote Script for Live 11 and later" src="https://img.shields.io/badge/Live%20Bridge-Live%2011%2B-ff996e?style=flat-square&amp;labelColor=1b2030" />
 </p>
 
 <p align="center">
@@ -16,9 +16,27 @@
 
 # Ableton Max MCP
 
-Ableton Live에서 열어 둔 Set에 대해 AI에게 물어보세요. 클립을 찾고, 화음을 구성하는 음을 읽고, 트랙에 걸린 이펙트를 확인할 수 있습니다. 파일 출력을 켜면 AI가 제안한 변주를 **새 MIDI 파일로 저장**해 Live에 직접 끌어다 놓을 수도 있습니다.
+AI에게 지금 열어 둔 Live Set의 클립, MIDI 음표, 장치 값을 물어보세요. 필요하면 새 MIDI 파일도 저장할 수 있습니다. **MCP 서버와 Live 연결 스크립트가 이 저장소에 모두 들어 있습니다.**
 
-> **공개 프리뷰 · 0.1.0** — 기본 도구 7개로 Live 상태와 서버 기능을 조회합니다. 출력 폴더를 지정하면 MIDI 저장 도구 1개가 추가됩니다. 열려 있는 Live Set은 변경하지 않습니다.
+<a id="quickstart"></a>
+
+## 프롬프트 하나로 설치하기
+
+**Live를 사용하는 컴퓨터에서** 터미널을 실행할 수 있는 코딩 에이전트에 아래 블록을 그대로 붙여 넣으세요. 아래쪽 수동 설치 설명은 건너뛰어도 됩니다.
+
+```text
+지금 쓰는 MCP 클라이언트에 https://github.com/udonsari0101/Ableton-Max-MCP 를 설치해 줘.
+저장소를 내 계정의 고정 폴더에 받고, Python 3.11 이상과 실제 Live User Library 경로를 확인해 줘.
+python install.py --help를 보고 이 클라이언트에 맞는 옵션으로 --dry-run 후 실제 설치까지 진행해 줘.
+자동 등록을 지원하지 않으면 --client manual로 출력한 stdio 설정을 이 클라이언트에 직접 등록해 줘.
+기존 설정과 다른 스크립트는 보존하고 MIDI 저장은 꺼 둬. Live를 강제로 닫거나 Set을 수정하지 마.
+stdio 자체 검사와 python install.py --check 결과를 따로 확인하고, 가능하면 get_session_info도 호출해 줘.
+확인한 결과와 Control Surface 선택 등 내가 직접 해야 할 일만 알려 줘.
+```
+
+> **Live에서 한 번만 설정하세요.** 설치 뒤 Live를 다시 시작하고 **설정 / 환경설정 → Link, Tempo & MIDI → Control Surface**의 빈 줄에 **AbletonMaxMCP**를 선택하세요. MCP 클라이언트도 다시 불러오세요. 설치기는 Live 환경설정을 직접 바꾸지 않습니다.
+
+**공개 프리뷰 · 0.2.0** · 도구 7개로 서버 기능과 Live 정보를 조회합니다. 파일 출력을 켜면 저장 도구 1개가 추가됩니다. 열린 Live Set은 변경하지 않습니다.
 
 ### 이렇게 요청해 보세요
 
@@ -29,76 +47,73 @@ Ableton Live에서 열어 둔 Set에 대해 AI에게 물어보세요. 클립을 
 | 음색 확인 | “Keys 트랙에 걸린 장치 목록을 보여주고, 첫 리버브에서 읽을 수 있는 파라미터 값을 알려줘.” |
 | 변주 만들기 | “리듬은 유지하고 마지막 음만 두 반음 올려서 새 MIDI로 저장해 줘.” 먼저 [파일 출력](#midi)을 켜세요. |
 
-<a id="quickstart"></a>
+<a id="manual"></a>
 
-## 빠른 시작
+## 직접 설치하기
 
-**Git**, [uv](https://docs.astral.sh/uv/getting-started/installation/), stdio를 지원하는 MCP 클라이언트가 필요합니다. 서버는 Python 3.11 이상과 공식 [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)를 사용합니다. Live를 조회하려면 **Ableton Live 11 이상**과 별도의 [AbletonOSC](https://github.com/ideoforms/AbletonOSC/tree/0ca68214bd62c9b5cb641ca34006cfd70ba94430) Remote Script를 설치하세요. Max for Live 장치, 모델 가중치, 서버용 API 키는 필요하지 않습니다.
+**Live 11 이상**과 `venv`, `pip`가 포함된 **Python 3.11 이상**이 필요합니다. 처음 설치할 때 [공식 MCP SDK](https://github.com/modelcontextprotocol/python-sdk) 등 Python 패키지를 받습니다. 다른 GitHub 프로젝트, Max for Live 장치, 서버용 API 키나 별도 브리지는 필요 없습니다.
 
-### 1. Live 연결
+### 1. 저장소 받기
 
-1. [AbletonOSC 다운로드](https://github.com/ideoforms/AbletonOSC/archive/0ca68214bd62c9b5cb641ca34006cfd70ba94430.zip) 후 압축을 풀고 `__init__.py`가 들어 있는 폴더 이름을 `AbletonOSC`로 바꿉니다.
-2. **User Library → Remote Scripts** 아래에 해당 폴더를 넣습니다. 최종 경로가 `Remote Scripts/AbletonOSC/__init__.py`인지 확인하세요. [Ableton 공식 설치 안내](https://help.ableton.com/hc/en-us/articles/209072009-Installing-third-party-remote-scripts)
-3. Live를 다시 시작합니다. **Settings / Preferences → Link, Tempo & MIDI → Control Surface**에서 **AbletonOSC**를 선택하고 Set을 엽니다.
-
-MCP 서버는 `127.0.0.1:11000`으로 질의를 보내고 UDP `11001`에서 응답을 받습니다. AbletonOSC는 별도 네트워크 설정을 사용하며 다른 OSC 클라이언트의 쓰기 요청도 처리할 수 있습니다. 신뢰하는 컴퓨터에서 사용하고 해당 포트의 수신 범위를 로컬로 제한하세요.
-
-### 2. 연결 확인
-
-```sh
-uvx --from git+https://github.com/udonsari0101/Ableton-Max-MCP.git ableton-max-mcp --check
-```
-
-처음 실행하면 패키지와 의존성을 가져옵니다. 연결에 성공하면 JSON 한 건을 출력하고 종료합니다. 트랙 3개와 씬 5개가 있는 Set에서 재생을 멈춘 상태라면 다음과 같은 결과가 나옵니다.
-
-```json
-{"tempo_bpm":124.0,"time_signature":[4,4],"playing":false,"tracks":3,"scenes":5}
-```
-
-### 3. MCP 클라이언트에 등록
-
-사용 중인 클라이언트의 기존 MCP 설정에 `ableton` 항목을 추가합니다. 서버가 요청을 계속 받을 수 있도록 설정에는 `--check`를 넣지 마세요.
-
-```json
-{
-  "mcpServers": {
-    "ableton": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/udonsari0101/Ableton-Max-MCP.git",
-        "ableton-max-mcp"
-      ]
-    }
-  }
-}
-```
-
-<details>
-<summary><strong>Codex · TOML 설정</strong></summary>
-
-```toml
-[mcp_servers.ableton]
-command = "uvx"
-args = ["--from", "git+https://github.com/udonsari0101/Ableton-Max-MCP.git", "ableton-max-mcp"]
-```
-
-</details>
-
-<details>
-<summary><strong>로컬 복제본에서 실행하거나 특정 버전으로 고정하기</strong></summary>
+[ZIP 다운로드](https://github.com/udonsari0101/Ableton-Max-MCP/archive/refs/heads/main.zip) 후 계속 사용할 폴더에 압축을 풀고 그 안에서 터미널을 여세요. Git을 사용한다면 아래 명령으로 받을 수 있습니다.
 
 ```sh
 git clone https://github.com/udonsari0101/Ableton-Max-MCP.git
 cd Ableton-Max-MCP
-uv run ableton-max-mcp --check
 ```
 
-로컬 복제본을 사용하려면 클라이언트에서 실행 명령을 `uv`로, 인수를 `["--directory", "/absolute/path/to/Ableton-Max-MCP", "run", "ableton-max-mcp"]`로 지정합니다. 실제 절대 경로를 사용하세요. 특정 Git 버전으로 고정하려면 uvx 설정에서 `.git`으로 끝나는 주소에 `@<commit-sha>`를 붙입니다.
+### 2. 사용할 클라이언트 하나에 설치하기
+
+필요하면 `python` 대신 Windows에서 Python 3.13 설치 시 `py -3.13`을, macOS에서 `python3`를 사용하세요. Codex에서는 아래 두 명령으로 먼저 대상 경로를 보고 설치합니다.
+
+```sh
+python install.py --client codex --dry-run
+python install.py --client codex
+```
+
+| 클라이언트 | `python install.py` 뒤에 붙일 인수 |
+|---|---|
+| Codex | `--client codex` · `$CODEX_HOME/config.toml` 또는 `~/.codex/config.toml` 사용 |
+| Claude Desktop | `--client claude-desktop` · Windows와 macOS의 [데스크톱 설정 파일](https://modelcontextprotocol.io/docs/develop/connect-local-servers) 사용 |
+| `mcpServers`가 있는 일반 JSON 설정 | `--client json --config "/path/to/mcp.json"` · 실제 설정 파일 경로 지정 |
+| 그 외 stdio 클라이언트 | `--client manual` · 설치하고 클라이언트에 등록할 명령과 인수를 출력 |
+
+User Library 위치를 옮겼다면 두 명령 모두에 `--user-library "/path/to/User Library"`를 붙이세요. `Remote Scripts`가 들어갈 상위 폴더를 지정합니다. 기본 경로는 Windows 문서 폴더 또는 macOS 음악 폴더 아래의 `Ableton/User Library`입니다. [Live 공식 설치 안내](https://help.ableton.com/hc/en-us/articles/209072009-Installing-third-party-remote-scripts)
+
+설치기는 저장소 안에 `.venv-mcp`를 만들고 실제 stdio 통신을 검사한 뒤 [내장 스크립트](src/ableton_max_mcp/AbletonMaxMCP/__init__.py)를 `Remote Scripts/AbletonMaxMCP/__init__.py`에 복사합니다. 기존 클라이언트 설정을 백업한 뒤 `ableton` 항목을 추가합니다. 같은 설정은 그대로 두고 다른 설정과 충돌하면 중단합니다. 설치 폴더는 옮기지 마세요. 수동 모드에서는 클라이언트 설정을 바꾸지 않습니다.
+
+### 3. Live에서 활성화하고 연결 확인하기
+
+Live를 다시 시작하고 위에서 안내한 대로 **AbletonMaxMCP**를 선택한 뒤 Set을 여세요. 이어서 다음 명령을 실행합니다.
+
+```sh
+python install.py --check
+```
+
+설치 중 `"stdio": "ok"`는 로컬 MCP 서버가 응답했다는 뜻입니다. 별도의 Live 연결 검사에 성공하면 지금 열려 있는 Set 정보가 아래 예시처럼 나옵니다.
+
+```json
+{"tempo_bpm":124.0,"playing":false,"time_signature":[4,4],"tracks":3,"scenes":5}
+```
+
+클라이언트를 다시 불러온 뒤 `get_capabilities`와 `get_session_info`를 호출해 달라고 하세요. 첫 번째는 Live를 닫아 둔 상태에서도 동작합니다.
+
+<details>
+<summary>0.1에서 업데이트하거나 직접 등록하는 경우</summary>
+
+0.2부터 이 저장소에 Remote Script가 포함됩니다. Live에서 **AbletonMaxMCP**를 선택하세요. 다른 Control Surface는 그대로 두어도 됩니다. 기존 `ableton` 항목이 `uvx`를 사용한다면 `python install.py --client manual`을 실행하세요. 설정을 백업하고 해당 항목의 명령과 인수만 설치기에 표시된 값으로 교체하세요. 직접 지정했던 출력 폴더는 유지합니다.
+
+Codex에서는 아래 예시의 Python 경로를 설치기가 출력한 실제 절대 경로로 바꾸세요. 예시는 기본 읽기 전용 설정입니다.
+
+```toml
+[mcp_servers.ableton]
+command = "/absolute/path/to/Ableton-Max-MCP/.venv-mcp/bin/python"
+args = ["-I", "-m", "ableton_max_mcp.server"]
+```
+
+Windows 실행 파일은 `.venv-mcp/Scripts/python.exe`입니다. 서버 등록 인수에는 `--check`와 `--self-test`를 넣지 마세요.
 
 </details>
-
-클라이언트를 다시 시작한 뒤 `get_capabilities`와 `get_session_info`를 순서대로 호출해 달라고 하세요. 첫 번째 도구는 Live를 열지 않아도 서버 기능을 알려 줍니다. 두 번째 도구는 Live 연결까지 확인합니다.
 
 <a id="tools"></a>
 
@@ -125,12 +140,12 @@ uv run ableton-max-mcp --check
 
 ## MIDI 만들기
 
-파일 저장은 기본으로 꺼져 있습니다. 출력 폴더를 먼저 만들고 서버 인수 끝에 `--midi-dir`과 해당 폴더의 **절대 경로**를 추가하세요. 예를 들어 기존 `args` 배열을 아래처럼 바꾼 뒤 MCP 클라이언트를 다시 시작합니다. 이 도구는 Live를 닫아 둔 상태에서도 작동합니다.
+파일 저장은 기본으로 꺼져 있습니다. 최초 설치 시 `--midi-dir`에 기존 폴더의 절대 경로를 지정해도 됩니다. 나중에 켜려면 클라이언트 설정에서 `ableton` 항목을 편집하세요. 출력 폴더를 먼저 만들고 서버 인수 끝에 `--midi-dir`과 해당 폴더의 **절대 경로**를 추가하세요. 예를 들어 기존 `args` 배열을 아래처럼 바꾼 뒤 MCP 클라이언트를 다시 시작합니다. 이 도구는 Live를 닫아 둔 상태에서도 작동합니다.
 
 ```json
 [
-  "--from", "git+https://github.com/udonsari0101/Ableton-Max-MCP.git",
-  "ableton-max-mcp", "--midi-dir", "D:/Music/MIDI"
+  "-I", "-m", "ableton_max_mcp.server",
+  "--midi-dir", "D:/Music/MIDI"
 ]
 ```
 
@@ -171,7 +186,7 @@ uv run ableton-max-mcp --check
 | 장치 | 최상위 장치 이름, 노출된 파라미터 값 | Rack 내부 탐색, 악기·플러그인 로딩, 파라미터·자동화 변경 |
 | 파일 | 선택형 단일 트랙 MIDI 생성 | 임의 파일 읽기, 전체 프로젝트 왕복, 오디오 렌더와 Stem 출력 |
 
-**검증 범위** · Windows와 Python 3.13에서 실제 MCP stdio 클라이언트를 사용했습니다. [AbletonOSC의 처리 코드](https://github.com/ideoforms/AbletonOSC/tree/0ca68214bd62c9b5cb641ca34006cfd70ba94430)에는 모의 Live 객체를 연결해 도구 발견, OSC 응답, 입력 검증, MIDI 재판독과 재요청을 확인했습니다. 실제 Live 애플리케이션을 연결한 전 과정과 macOS 호환성은 아직 검증하지 않았습니다.
+**검증 범위** · Windows와 Python 3.13에서 실제 MCP stdio 클라이언트를 사용하고 설치한 Remote Script를 모의 Live 객체와 연결했습니다. 설치·재실행, 설정 충돌, Live 정보 조회와 MIDI 재판독을 확인했습니다. 실제 Live 애플리케이션 연결과 macOS 동작은 아직 검증하지 않았습니다.
 
 <a id="help"></a>
 
@@ -179,12 +194,13 @@ uv run ableton-max-mcp --check
 
 | 증상 | 확인할 내용 |
 |---|---|
-| `/live/…` 응답 없음 | Control Surface가 켜져 있는지 보고 Set을 연 뒤 `--check`를 실행하세요. 특정 호출만 실패하면 번호를 다시 확인하고 조회 구간을 줄이세요. 큰 응답은 UDP 패킷 한도를 넘을 수 있습니다. |
-| UDP 11001을 사용할 수 없음 | 다른 OSC 수신 프로그램이나 중복 실행한 MCP 서버를 종료하세요. 동시에 한 프로그램만 응답 포트를 사용할 수 있습니다. |
-| 터미널에 아무것도 나오지 않음 | stdio 서버는 표준 입력에서 클라이언트 요청을 기다립니다. 한 번만 확인하려면 `--check`를 사용하세요. |
-| 클라이언트가 `uvx`를 찾지 못함 | `where.exe uvx` 또는 `command -v uvx`에 표시된 실행 파일의 절대 경로를 지정하세요. |
-| MIDI 저장 도구가 보이지 않음 | 폴더가 있는지, `--midi-dir`이 `ableton-max-mcp` 뒤에 있는지 확인하고 클라이언트를 다시 시작하세요. |
+| User Library를 찾지 못함 | Live의 라이브러리 설정에서 위치를 확인한 뒤 `--user-library`로 지정하세요. |
+| Control Surface 목록에 표시되지 않음 | `User Library/Remote Scripts/AbletonMaxMCP/__init__.py` 위치와 폴더가 두 겹으로 생기지 않았는지 확인하고 Live를 다시 시작하세요. |
+| Live 응답 없음 | Set을 열고 Control Surface를 확인한 뒤 `python install.py --check`로 재시도하세요. UDP 17611 포트는 스크립트 한 개만 사용할 수 있습니다. |
+| 클라이언트에 도구가 없음 | 클라이언트를 다시 불러오고 설치 때 표시된 절대 경로가 유효한지 확인하세요. 수동 모드에서는 출력한 설정을 직접 등록해야 합니다. |
+| 설치 중 충돌 | 기존 항목이나 스크립트를 확인하세요. 클라이언트 설정은 수동 모드로 비교하고, 다른 버전의 스크립트는 교체 전에 별도 위치에 백업하세요. |
+| 응답이 너무 큼 | 한 번에 요청할 행 수나 클립의 조회 구간을 줄이세요. |
 
-**개인정보** · 브리지는 로컬에서 실행됩니다. 트랙 이름과 음표 등 조회 결과는 MCP 클라이언트로 전달됩니다. 민감한 Set을 열기 전에 클라이언트의 모델과 데이터 처리 설정을 확인하세요.
+**개인정보** · 스크립트는 UDP `127.0.0.1:17611`에서만 수신합니다. 같은 컴퓨터에 있는 다른 프로세스도 같은 정보를 조회할 수 있습니다. MCP 클라이언트는 요청한 트랙 이름, 음표 등의 값을 받습니다. 민감한 Set을 열기 전에 클라이언트의 모델과 데이터 설정을 확인하세요.
 
-독립 커뮤니티 프로젝트입니다. [AbletonOSC](https://github.com/ideoforms/AbletonOSC)는 별도로 설치합니다. Ableton과 공식 제휴 관계는 없습니다.
+독립 커뮤니티 프로젝트이며 Ableton과 공식 제휴 관계는 없습니다.

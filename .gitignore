@@ -1,5 +1,6 @@
 # Local development
 .venv/
+.venv-mcp/
 __pycache__/
 *.py[cod]
 *.egg-info/
